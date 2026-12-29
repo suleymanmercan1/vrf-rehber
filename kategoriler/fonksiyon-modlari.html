@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Fonksiyon Modları (Fd / Fn / SE / Id)</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --line:#334155; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:920px; margin:0 auto; }
+    .top { display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+    a.back { color:var(--accent); text-decoration:none; font-weight:700; font-size:.9rem; }
+    h1 { font-size:1.25rem; margin:0; }
+    input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.95rem; margin-bottom:12px; }
+    .box { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:var(--accent); position:sticky; top:0; background:var(--card); }
+    tr:last-child td { border-bottom:none; }
+    .fdd { margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .fdd h2 { font-size:1rem; margin:0 0 8px; color:var(--accent); }
+    .fdd ul { margin:0; padding-left:18px; color:var(--muted); font-size:.88rem; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="back" href="../index.html">← Klasörler</a>
+      <h1>LG Multi V 5 — Fonksiyon Modları (Fd / Fn / SE / Id)</h1>
+    </div>
+    <input id="q" type="search" placeholder="Kod, mod veya saha notu ara (örn: Fd 7, Fn 2, SE 1, EEV)..." />
+    <div class="box">
+      <table id="tbl">
+        <thead>
+          <tr><th>Kod</th><th>Fonksiyon</th><th>Kapsam / Seçenekler</th><th>Sahadaki Kritik Kullanım Notu</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Fd 1 / Fd 2</b></td><td>Otomatik Gaz Şarjı (Soğutma / Isıtma)</td><td>FDD</td><td>Servis amaçlı; soğutma ODU 0–43°C / ısıtma -10–24°C</td></tr>
+          <tr><td><b>Fd 3 / Fd 4</b></td><td>Otomatik Gaz Miktarı Kontrolü</td><td>FDD</td><td>Soğutma / ısıtma çevriminde doluluk analizi</td></tr>
+          <tr><td><b>Fd 7</b></td><td>Otomatik ITR</td><td>FDD</td><td>İlk devreye almada zorunlu; IDU/ODU EEV ve gaz sapması</td></tr>
+          <tr><td><b>Fd 8 / Fd 9</b></td><td>Tüm IDU Çalıştırma (1 Saat)</td><td>FDD</td><td>Termo-off engelleyip drenaj veya ısıtma/EEV kontrolü için</td></tr>
+          <tr><td><b>Fn 1</b></td><td>Cool &amp; Heat Selector</td><td>Heat Pump, oFF, op1–op2</td><td>Sezon geçişi mod kilidi (max 300 m, 1.25 mm kablo)</td></tr>
+          <tr><td><b>Fn 2</b></td><td>Yüksek Statik Basınç Telafisi</td><td>oFF, op1–op7</td><td>Dış ünite atışına kanal bağlandığında RPM artırımı (UXA 880→950, UXB 1000→1100)</td></tr>
+          <tr><td><b>Fn 3</b></td><td>Gece Düşük Ses</td><td>oFF, op1–op12</td><td>Soğutmada pik yük sonrası kademeli fan RPM kısma</td></tr>
+          <tr><td><b>Fn 4</b></td><td>Komple Defrost</td><td>on, oFF</td><td>Kısmi defrost yerine tüm üniteleri tek seferde buz çözmeye alma</td></tr>
+          <tr><td><b>Fn 5</b></td><td>ODU Adresleme</td><td>0–254</td><td>Merkezi kontrol bağlıysa dış ünite adresi</td></tr>
+          <tr><td><b>Fn 6</b></td><td>Kar Temizleme &amp; Hızlı Defrost</td><td>oFF, op1–op3</td><td>Kapalıyken kar engeli ve erken buzlanma tespiti</td></tr>
+          <tr><td><b>Fn 7</b></td><td>IDU Hava Debisi Ayarı</td><td>on, oFF</td><td>&gt;%130 kapasite aşımı/yetersiz ısıtmada geçici düşük debi modu</td></tr>
+          <tr><td><b>Fn 8</b></td><td>Hedef Basınç Ayarı</td><td>oFF, op1–op6</td><td>Uzun borulama/aşırı kapasitede LP/HP hedef kaydırma</td></tr>
+          <tr><td><b>Fn 9</b></td><td>Low Ambient Kit</td><td>on, oFF</td><td>Soğutma alt limitini -15°C'den -25°C'ye çekme</td></tr>
+          <tr><td><b>Fn 10</b></td><td>High Efficiency Mode</td><td>on, oFF</td><td>Aşırı sıcak soğutmada hedef LP düşürerek kapasite desteği</td></tr>
+          <tr><td><b>Fn 11</b></td><td>Auto Dust Removal</td><td>oFF, op1–op5</td><td>Kuru/tozlu sahada fanı ters çevirerek serpantin temizliği</td></tr>
+          <tr><td><b>Fn 12</b></td><td>Kompresör Max Hz Limiti</td><td>oFF, op1–op9</td><td>83–143 Hz arası sınır</td></tr>
+          <tr><td><b>Fn 13</b></td><td>ODU Fan Max RPM Limiti</td><td>oFF, op1–op7</td><td>Gürültü şikayetinde üst devir sınırı</td></tr>
+          <tr><td><b>Fn 14</b></td><td>Smart Load Control</td><td>oFF, op1–op3</td><td>Smooth / Normal / Peak çıkış eğrisi</td></tr>
+          <tr><td><b>Fn 16</b></td><td>Nem Referansı</td><td>on, oFF</td><td>Nem sensörü ile SLC ve buzlanma geciktirme mantığı</td></tr>
+          <tr><td><b>Fn 19</b></td><td>IDU Terminalinde Merkezi Kontrol</td><td>on, oFF</td><td>AC-EZ bağlantısı için</td></tr>
+          <tr><td><b>Fn 20</b></td><td>Kompresör Giriş Akımı Limiti</td><td>oFF, op1–op10</td><td>MFA'yı %95'ten %50'ye kademeli sınırlama</td></tr>
+          <tr><td><b>Fn 21</b></td><td>Smart Plug</td><td>SPL0, SPL1, Pd10, Pd11</td><td>Enerji tüketimi / PDI dağıtım hesabı</td></tr>
+          <tr><td><b>Fn 22</b></td><td>Düşük Sıcaklık Komple Defrost</td><td>on, oFF</td><td>10°C altında 3 saatte bir komple defrost</td></tr>
+          <tr><td><b>Fn 23</b></td><td>Opsiyonel Karter/Alt Tava Isıtıcı</td><td>on, oFF</td><td>Donma önleyici alt tava ısıtıcı kontrolü</td></tr>
+          <tr><td><b>SE 1</b></td><td>Pump Down</td><td>Pd / oFF</td><td>LP &lt;307 kPa iken gaz vanasını kapat, &lt;229 kPa'da otomatik durur</td></tr>
+          <tr><td><b>SE 2</b></td><td>Pump Out</td><td>Po / oFF</td><td>Arızalı ODU'daki gazı diğer ünitelere aktarma (LP &lt;307 kPa kritik)</td></tr>
+          <tr><td><b>SE 3</b></td><td>Vacuum</td><td>Vacc / oFF</td><td>Valf ve EEV'leri açarak vakum hattı oluşturma</td></tr>
+          <tr><td><b>SE 4</b></td><td>Back Up</td><td>Unit, Inv1, Inv2</td><td>Arızalı kompresör/ODU'yu geçici yedekleme</td></tr>
+          <tr><td><b>SE 5</b></td><td>Forced Oil Return</td><td>01 / oFF</td><td>Zorunlu yağ dönüşü</td></tr>
+          <tr><td><b>SE 6</b></td><td>Forced Defrost</td><td>Def / oFF</td><td>Zorunlu buz çözme</td></tr>
+          <tr><td><b>SE 8</b></td><td>Cycle Info 7-Segment</td><td>op1–op26</td><td>LGMV olmadan P1/P2, Hz, RPM, SC/SH, T1–T13 ve EEV pulse okuma</td></tr>
+          <tr><td><b>SE 9</b></td><td>Noise Reduction</td><td>oFF, op1–op2</td><td>Sistem geneli gaz sesi azaltma</td></tr>
+          <tr><td><b>SE 10</b></td><td>Entry Heating Oil Return</td><td>on / oFF</td><td>Isıtma giriş yağ dönüşü</td></tr>
+          <tr><td><b>SE 11</b></td><td>Heating Fan Low Noise</td><td>on / oFF</td><td>Isıtmada fan RPM'ini %50–70 bandına çekme</td></tr>
+          <tr><td><b>SE 12</b></td><td>Kısmi Defrost Sayısı</td><td>oFF, op1–op11</td><td>Maksimum kısmi defrost adedi</td></tr>
+          <tr><td><b>SE 14 / SE 15</b></td><td>CH200 / CH53 Seviye Değişimi</td><td>on / oFF</td><td>İletişim/münferit şalter kaynaklı duruş seviyesini ayarlama</td></tr>
+          <tr><td><b>Id 1 / Id 8 / Id 9 / Id 10 / Id 11</b></td><td>IDU EEV, Ses ve Konfor Ayarları</td><td>IDU 1–64</td><td>Kapalı IDU EEV darbesi, ilk açılış sesi, soğutma max EEV, Comfort Cooling, subcool</td></tr>
+          <tr><td><b>Id 2 / Id 3</b></td><td>IDU Superheat / Subcool Ofseti</td><td>-9..+9 / -5..+9</td><td>Tekil veya tüm IDU için ince ayar</td></tr>
+          <tr><td><b>Id 5 / Id 6</b></td><td>Auto Pipe Detection</td><td>Ath/Atc/Nor + StA</td><td>HR–IDU boru eşleştirme</td></tr>
+          <tr><td><b>Id 7</b></td><td>Zone Master</td><td>Branş/Boru/IDU</td><td>Ortak branştaki grup IDU'ların ana modunu belirleme</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fdd">
+      <h2>FDD Kodları (7-Segment)</h2>
+      <ul>
+        <li><b>E01:</b> kapasite %80–130 dışı · <b>E02:</b> kararsız çevrim · <b>E03:</b> sıcaklık dışı · <b>E04:</b> buzlanma</li>
+        <li><b>E05:</b> sensör · <b>E06:</b> tek IDU · <b>E07:</b> onay butonu bekleniyor · <b>E08:</b> zorla/normal bitiş</li>
+        <li><b>E09:</b> kapanma bekleme · <b>E10:</b> ilave gaz gerekli · <b>Itr/Inlt:</b> test yok · <b>PrEs/Butn:</b> gaz/buton uyarısı</li>
+      </ul>
+    </div>
+  </div>
+  <script>
+    const q = document.getElementById('q');
+    const rows = [...document.querySelectorAll('#tbl tbody tr')];
+    q.addEventListener('input', () => {
+      const v = q.value.trim().toLowerCase();
+      rows.forEach(r => r.style.display = r.textContent.toLowerCase().includes(v) ? '' : 'none');
+    });
+  </script>
+</body>
+</html>

@@ -6,66 +6,135 @@
   <meta name="theme-color" content="#0f172a" />
   <title>VRF/VRS Saha Rehberi</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
-    .wrap { max-width:680px; margin:0 auto; }
-    h1 { font-size:1.25rem; margin:0 0 12px; }
-    input,select,textarea,button { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #334155; background:var(--card); color:var(--text); margin-bottom:10px; }
-    button { background:var(--accent); color:#0f172a; font-weight:700; border:none; cursor:pointer; }
+    .wrap { max-width:740px; margin:0 auto; }
+    h1 { font-size:1.25rem; margin:0 0 10px; }
+    .tabs { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .tab { padding:8px 12px; border-radius:999px; border:1px solid #334155; background:var(--card); color:var(--text); font-weight:600; cursor:pointer; }
+    .tab.active { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+    input,select,textarea,button.primary { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #334155; background:var(--card); color:var(--text); margin-bottom:10px; }
+    button.primary { background:var(--accent); color:#0f172a; font-weight:700; border:none; cursor:pointer; }
     .card { background:var(--card); border:1px solid #334155; border-radius:12px; padding:12px; margin-bottom:10px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .meta { font-size:.8rem; color:var(--accent); font-weight:700; }
-    .muted { color:var(--muted); font-size:.9rem; margin-top:4px; }
+    .copy { padding:5px 9px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; font-size:.75rem; cursor:pointer; }
+    .copy.copied { border-color:var(--ok); color:var(--ok); }
+    .muted { color:var(--muted); font-size:.88rem; margin-top:6px; white-space:pre-line; }
     .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>VRF / VRS Saha Rehberi</h1>
-    <input id="search" placeholder="Kod, seri veya not ara (ör. CH21, inverter)..." />
+    <div class="tabs">
+      <button class="tab active" data-mode="all">Tümü</button>
+      <button class="tab" data-mode="installer">PREMTB001 / PREMTBB01</button>
+      <button class="tab" data-mode="fault">Saha Arıza</button>
+    </div>
+    <input id="search" placeholder="Kod, işlev veya değer ara (ör. 03, ESP, 41, CH21)..." />
     <div id="list"></div>
 
     <div class="card">
       <div class="meta">Hızlı Kayıt Ekle (Bu Cihazda Saklanır)</div>
       <div class="row">
-        <select id="seri">
-          <option>Multi V 5</option>
-          <option>Multi V i</option>
-          <option>Arçelik VRS</option>
+        <select id="grup">
+          <option value="installer">PREMTB001 / PREMTBB01</option>
+          <option value="fault">Saha Arıza</option>
         </select>
-        <input id="kod" placeholder="Kod (ör. CH05)" />
+        <input id="kod" placeholder="Kod (ör. 03 veya CH21)" />
       </div>
-      <input id="baslik" placeholder="Kısa başlık" />
-      <textarea id="not" rows="2" placeholder="Saha kontrol adımları..."></textarea>
-      <button onclick="addItem()">Listeye Ekle</button>
+      <input id="baslik" placeholder="İşlev / Kısa başlık" />
+      <textarea id="not" rows="3" placeholder="Değerler veya saha kontrol adımları..."></textarea>
+      <button class="primary" onclick="addItem()">Listeye Ekle</button>
     </div>
   </div>
   <script>
-    const defaults = [
-      { seri:"Multi V 5", kod:"CH21", baslik:"İnverter IPM aşırı akım", not:"Kompresör kablo/soket, faz direnci ve kart beslemesini kontrol et." },
-      { seri:"Arçelik VRS", kod:"CH05", baslik:"Haberleşme hatası", not:"İç-dış ünite polarite, ekranlama ve adresleme dip switch kontrolü." },
-      { seri:"Multi V i", kod:"CH41", baslik:"Deşarj sensörü hatası", not:"Sensör soketi ve ohm değerini ortam sıcaklığına göre ölç." }
+    const installerCodes = [
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"01", baslik:"Test uygulaması", not:"01 : Set" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"02", baslik:"Adres Ayarı", not:"00~FF : Adres" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"03", baslik:"E.S.P. Değer", not:"ESP Adımı: 01 Çok Düşük, 02 Düşük, 03 Orta, 04 Yüksek, 05 Çok Yüksek\nESP Değeri: 0 ~ 255" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"04", baslik:"Termistör", not:"01 : Uzaktan kumanda, 02 : İç ünite, 03 : 2TH" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"05", baslik:"Tavan Yüksekliği", not:"01 : Düşük, 02 : Orta, 03 : Yüksek, 04 : Çok Yüksek" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"06", baslik:"Statik Basınç", not:"01 : V-H, 02 : F-H, 03 : V-L, 04 : F-L" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"07", baslik:"Ana Ayar", not:"00 : Bağlı (Yalnızca Plus1 seri modeller için), 01 : Ana\n00 : Grup ayarı, 01 : Tekli ayar" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"08", baslik:"Override Ayarı", not:"00 : Bağımlı, 01 : ana" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"09", baslik:"Kuru Kontak", not:"00 : Otomatik-Kapalı, 01 : Otomatik-Açık" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"10", baslik:"3 Dakika Gecikme işlemini serbest bırak", not:"01 : Set" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"11", baslik:"Bölge Durumu", not:"01 : Değişken, 02 : Sabit" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"12", baslik:"Santigrat Fahrenhayt Geçişi", not:"00 : Santigrat, 01 : Fahrenhayt (ABD için optimize)" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"13", baslik:"Bölge Tipi", not:"00 : Bölge Kumandası, 01 : Damper Kumandası" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"14", baslik:"Bölge Numarası", not:"02~04 (Bölge numarası)" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"17", baslik:"Santigrat Kontrol Ayarları", not:"00 : 1 °C Kontrol, 01 : 0,5 °C Kontrol" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"18", baslik:"Acil Durum Isıtıcı Ayarı", not:"Mod: 00 kullanılmıyor, 01 kullanımda\nDüşük Ambiyans Isıtma: 00 kullanılmıyor, 01~03 / 01~15\nFAN Hız: 0 fan kapalı, 1 fan açık" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"19", baslik:"Grup Kontrol için Fonksiyon Ayarı", not:"01 : Kullanımda değil, 02 : Kullanımda" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"20", baslik:"Plazma", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"21", baslik:"Elektrikli ısıtıcı", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"22", baslik:"Nemlendirici", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"23", baslik:"Yükselti Izgarası", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"24", baslik:"Havalandırma Kiti", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"25", baslik:"İlave Isıtıcı", not:"00 : Kurulu Değil, 01 : Kurulu-Normal, 02 : Kurulu-Kanal tipi" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"26", baslik:"İç ünite adres kontrolü", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"29", baslik:"Soğutucu Sızıntı Dedektörü Kurulum Ayarı", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"32", baslik:"Statik Basınç aşaması", not:"00 : statik basınç (kod 06) ayarı, 01~11 : kod 32 ayarı" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"35", baslik:"Soğutma modu ve termal kapalı durumlarında fan işlemi", not:"00 : Fan hızı -Düşük, 01 : Fan KAPALI, 02 : Fan hızı ayar değeri" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"36", baslik:"Birincil Isıtıcı kontrolünü kullan", not:"00 : İptal et, 01 : Kullan" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"38", baslik:"Havalandırma ile bağlı Klima fan işlemi", not:"00 : çok düşük, 01 : fan kapalı" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"39", baslik:"İç ünite Auto-Start ayarı", not:"00 : Otomatik yeniden başlatma kullan, 01 : Kullanma" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"40", baslik:"Doluluk sensörü 'doluluk sürdürmek' zaman ayarı", not:"00 : dakika, 01 : 10 dk, 02 : 30 dk, 03 : 60 dk" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"41", baslik:"Basit Kuru Kontak Ayarı", not:"00 : Varsayılan, 01 : Kullanma, 02 : Kullan, 03 : Dijital giriş" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"44", baslik:"Konfor soğutma evresi değeri ayarı", not:"00 : düşük, 01 : orta, 02 : Yüksek" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"46", baslik:"Kesintisiz Fan ayarı", not:"00 : kullanılmıyor, 01 : kullanılıyor" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"47", baslik:"Dış ünite Fonksiyonu ayarı ana/bağlı", not:"00 : bağlı, 01 : ana" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"48", baslik:"Sessiz mod ayarı", not:"00 : Kullanılmıyor, 01 : düşük, 02 : yüksek" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"49", baslik:"Dış ünite buz çözme modu ayarı", not:"00 : Kullanılmıyor, 01 : Zorlamalı yığılı kar sökme, 02 : Hızlı buz çözme, 03 : İkisi" },
+      { grup:"installer", seri:"PREMTB001/PREMTBB01", kod:"51", baslik:"Otomatik sıcaklık bazlı üfleme ayarı", not:"00 : kullanılmıyor, 01 : Sıcaklık tabanlı fan hızı 'otomatik'" }
     ];
-    const KEY = "vrf_rehber_v1";
-    const load = () => JSON.parse(localStorage.getItem(KEY) || "null") || defaults;
-    const save = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+    const faultDefaults = [
+      { grup:"fault", seri:"Multi V 5", kod:"CH21", baslik:"İnverter IPM aşırı akım", not:"Kompresör kablo/soket, faz direnci ve kart beslemesini kontrol et." },
+      { grup:"fault", seri:"Arçelik VRS", kod:"CH05", baslik:"Haberleşme hatası", not:"İç-dış ünite polarite, ekranlama ve adresleme dip switch kontrolü." },
+      { grup:"fault", seri:"Multi V i", kod:"CH41", baslik:"Deşarj sensörü hatası", not:"Sensör soketi ve ohm değerini ortam sıcaklığına göre ölç." }
+    ];
+    const KEY = "vrf_rehber_v2";
+    let mode = "all";
+    const loadCustom = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+    const saveCustom = (d) => localStorage.setItem(KEY, JSON.stringify(d));
     function render() {
       const q = document.getElementById("search").value.toLowerCase().trim();
-      const items = load().filter(x => (x.seri+x.kod+x.baslik+x.not).toLowerCase().includes(q));
-      document.getElementById("list").innerHTML = items.map(x =>
-        `<div class="card"><div class="meta">${x.seri} · ${x.kod}</div><div><strong>${x.baslik}</strong></div><div class="muted">${x.not}</div></div>`
+      const all = [...loadCustom(), ...installerCodes, ...faultDefaults];
+      const items = all.filter(x => (mode === "all" || x.grup === mode) && (x.seri+x.kod+x.baslik+x.not).toLowerCase().includes(q));
+      document.getElementById("list").innerHTML = items.map((x,i) =>
+        `<div class="card"><div class="top"><div class="meta">${x.seri} · Kod ${x.kod}</div><button class="copy" onclick="copyItem(this,${i})">Kopyala</button></div><div><strong>${x.baslik}</strong></div><div class="muted">${x.not}</div></div>`
       ).join("") || `<div class="card muted">Kayıt bulunamadı.</div>`;
+      window._currentItems = items;
+    }
+    function copyItem(btn, i) {
+      const x = window._currentItems[i];
+      if (!x) return;
+      navigator.clipboard?.writeText(`${x.seri} | Kod ${x.kod} - ${x.baslik}\n${x.not}`);
+      btn.textContent = "Kopyalandı";
+      btn.classList.add("copied");
+      setTimeout(() => { btn.textContent = "Kopyala"; btn.classList.remove("copied"); }, 1200);
     }
     function addItem() {
-      const seri = document.getElementById("seri").value;
+      const grup = document.getElementById("grup").value;
       const kod = document.getElementById("kod").value.trim();
       const baslik = document.getElementById("baslik").value.trim();
       const not = document.getElementById("not").value.trim();
       if (!kod || !baslik) return;
-      const d = load(); d.unshift({ seri, kod, baslik, not }); save(d);
+      const d = loadCustom();
+      d.unshift({ grup, seri: grup === "installer" ? "PREMTB001/PREMTBB01" : "Saha Notu", kod, baslik, not });
+      saveCustom(d);
       document.getElementById("kod").value = ""; document.getElementById("baslik").value = ""; document.getElementById("not").value = "";
       render();
     }
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      mode = t.dataset.mode;
+      render();
+    }));
     document.getElementById("search").addEventListener("input", render);
     render();
   </script>

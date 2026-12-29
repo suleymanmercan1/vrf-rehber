@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>VRF/VRS Saha Rehberi</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:680px; margin:0 auto; }
+    h1 { font-size:1.25rem; margin:0 0 12px; }
+    input,select,textarea,button { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #334155; background:var(--card); color:var(--text); margin-bottom:10px; }
+    button { background:var(--accent); color:#0f172a; font-weight:700; border:none; cursor:pointer; }
+    .card { background:var(--card); border:1px solid #334155; border-radius:12px; padding:12px; margin-bottom:10px; }
+    .meta { font-size:.8rem; color:var(--accent); font-weight:700; }
+    .muted { color:var(--muted); font-size:.9rem; margin-top:4px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>VRF / VRS Saha Rehberi</h1>
+    <input id="search" placeholder="Kod, seri veya not ara (ör. CH21, inverter)..." />
+    <div id="list"></div>
+
+    <div class="card">
+      <div class="meta">Hızlı Kayıt Ekle (Bu Cihazda Saklanır)</div>
+      <div class="row">
+        <select id="seri">
+          <option>Multi V 5</option>
+          <option>Multi V i</option>
+          <option>Arçelik VRS</option>
+        </select>
+        <input id="kod" placeholder="Kod (ör. CH05)" />
+      </div>
+      <input id="baslik" placeholder="Kısa başlık" />
+      <textarea id="not" rows="2" placeholder="Saha kontrol adımları..."></textarea>
+      <button onclick="addItem()">Listeye Ekle</button>
+    </div>
+  </div>
+  <script>
+    const defaults = [
+      { seri:"Multi V 5", kod:"CH21", baslik:"İnverter IPM aşırı akım", not:"Kompresör kablo/soket, faz direnci ve kart beslemesini kontrol et." },
+      { seri:"Arçelik VRS", kod:"CH05", baslik:"Haberleşme hatası", not:"İç-dış ünite polarite, ekranlama ve adresleme dip switch kontrolü." },
+      { seri:"Multi V i", kod:"CH41", baslik:"Deşarj sensörü hatası", not:"Sensör soketi ve ohm değerini ortam sıcaklığına göre ölç." }
+    ];
+    const KEY = "vrf_rehber_v1";
+    const load = () => JSON.parse(localStorage.getItem(KEY) || "null") || defaults;
+    const save = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase().trim();
+      const items = load().filter(x => (x.seri+x.kod+x.baslik+x.not).toLowerCase().includes(q));
+      document.getElementById("list").innerHTML = items.map(x =>
+        `<div class="card"><div class="meta">${x.seri} · ${x.kod}</div><div><strong>${x.baslik}</strong></div><div class="muted">${x.not}</div></div>`
+      ).join("") || `<div class="card muted">Kayıt bulunamadı.</div>`;
+    }
+    function addItem() {
+      const seri = document.getElementById("seri").value;
+      const kod = document.getElementById("kod").value.trim();
+      const baslik = document.getElementById("baslik").value.trim();
+      const not = document.getElementById("not").value.trim();
+      if (!kod || !baslik) return;
+      const d = load(); d.unshift({ seri, kod, baslik, not }); save(d);
+      document.getElementById("kod").value = ""; document.getElementById("baslik").value = ""; document.getElementById("not").value = "";
+      render();
+    }
+    document.getElementById("search").addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>

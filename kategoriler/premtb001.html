@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>PREMTB001 / PREMTBB01 Kodları</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:740px; margin:0 auto; }
+    .back { display:inline-block; color:var(--accent); text-decoration:none; font-weight:700; margin-bottom:10px; }
+    h1 { font-size:1.2rem; margin:0 0 10px; }
+    input { width:100%; padding:11px 12px; border-radius:10px; border:1px solid #334155; background:var(--card); color:var(--text); margin-bottom:12px; }
+    .card { background:var(--card); border:1px solid #334155; border-radius:12px; padding:12px; margin-bottom:10px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .meta { font-size:.82rem; color:var(--accent); font-weight:700; }
+    .copy { padding:5px 9px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; font-size:.75rem; cursor:pointer; }
+    .copy.copied { border-color:var(--ok); color:var(--ok); }
+    .muted { color:var(--muted); font-size:.88rem; margin-top:6px; white-space:pre-line; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← Kategorilere Dön</a>
+    <h1>PREMTB001 / PREMTBB01 — Kurucu Ayarı Kodları</h1>
+    <input id="search" placeholder="Kod, işlev veya değer ara (ör. 03, ESP, 41)..." />
+    <div id="list"></div>
+  </div>
+  <script>
+    const codes = [
+      { kod:"01", baslik:"Test uygulaması", not:"01 : Set" },
+      { kod:"02", baslik:"Adres Ayarı", not:"00~FF : Adres" },
+      { kod:"03", baslik:"E.S.P. Değer", not:"ESP Adımı: 01 Çok Düşük, 02 Düşük, 03 Orta, 04 Yüksek, 05 Çok Yüksek\nESP Değeri: 0 ~ 255" },
+      { kod:"04", baslik:"Termistör", not:"01 : Uzaktan kumanda, 02 : İç ünite, 03 : 2TH" },
+      { kod:"05", baslik:"Tavan Yüksekliği", not:"01 : Düşük, 02 : Orta, 03 : Yüksek, 04 : Çok Yüksek" },
+      { kod:"06", baslik:"Statik Basınç", not:"01 : V-H, 02 : F-H, 03 : V-L, 04 : F-L" },
+      { kod:"07", baslik:"Ana Ayar", not:"00 : Bağlı (Yalnızca Plus1 seri modeller için), 01 : Ana\n00 : Grup ayarı, 01 : Tekli ayar" },
+      { kod:"08", baslik:"Override Ayarı", not:"00 : Bağımlı, 01 : ana" },
+      { kod:"09", baslik:"Kuru Kontak", not:"00 : Otomatik-Kapalı, 01 : Otomatik-Açık" },
+      { kod:"10", baslik:"3 Dakika Gecikme işlemini serbest bırak", not:"01 : Set" },
+      { kod:"11", baslik:"Bölge Durumu", not:"01 : Değişken, 02 : Sabit" },
+      { kod:"12", baslik:"Santigrat Fahrenhayt Geçişi", not:"00 : Santigrat, 01 : Fahrenhayt (ABD için optimize)" },
+      { kod:"13", baslik:"Bölge Tipi", not:"00 : Bölge Kumandası, 01 : Damper Kumandası" },
+      { kod:"14", baslik:"Bölge Numarası", not:"02~04 (Bölge numarası)" },
+      { kod:"17", baslik:"Santigrat Kontrol Ayarları", not:"00 : 1 °C Kontrol, 01 : 0,5 °C Kontrol" },
+      { kod:"18", baslik:"Acil Durum Isıtıcı Ayarı", not:"Mod: 00 kullanılmıyor, 01 kullanımda\nDüşük Ambiyans Isıtma: 00 kullanılmıyor, 01~03 / 01~15\nFAN Hız: 0 fan kapalı, 1 fan açık" },
+      { kod:"19", baslik:"Grup Kontrol için Fonksiyon Ayarı", not:"01 : Kullanımda değil, 02 : Kullanımda" },
+      { kod:"20", baslik:"Plazma", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { kod:"21", baslik:"Elektrikli ısıtıcı", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { kod:"22", baslik:"Nemlendirici", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { kod:"23", baslik:"Yükselti Izgarası", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { kod:"24", baslik:"Havalandırma Kiti", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { kod:"25", baslik:"İlave Isıtıcı", not:"00 : Kurulu Değil, 01 : Kurulu-Normal, 02 : Kurulu-Kanal tipi" },
+      { kod:"26", baslik:"İç ünite adres kontrolü", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { kod:"29", baslik:"Soğutucu Sızıntı Dedektörü Kurulum Ayarı", not:"00 : Kurulu Değil, 01 : Kurulu" },
+      { kod:"32", baslik:"Statik Basınç aşaması", not:"00 : statik basınç (kod 06) ayarı, 01~11 : kod 32 ayarı" },
+      { kod:"35", baslik:"Soğutma modu ve termal kapalı durumlarında fan işlemi", not:"00 : Fan hızı -Düşük, 01 : Fan KAPALI, 02 : Fan hızı ayar değeri" },
+      { kod:"36", baslik:"Birincil Isıtıcı kontrolünü kullan", not:"00 : İptal et, 01 : Kullan" },
+      { kod:"38", baslik:"Havalandırma ile bağlı Klima fan işlemi", not:"00 : çok düşük, 01 : fan kapalı" },
+      { kod:"39", baslik:"İç ünite Auto-Start ayarı", not:"00 : Otomatik yeniden başlatma kullan, 01 : Kullanma" },
+      { kod:"40", baslik:"Doluluk sensörü 'doluluk sürdürmek' zaman ayarı", not:"00 : dakika, 01 : 10 dk, 02 : 30 dk, 03 : 60 dk" },
+      { kod:"41", baslik:"Basit Kuru Kontak Ayarı", not:"00 : Varsayılan, 01 : Kullanma, 02 : Kullan, 03 : Dijital giriş" },
+      { kod:"44", baslik:"Konfor soğutma evresi değeri ayarı", not:"00 : düşük, 01 : orta, 02 : Yüksek" },
+      { kod:"46", baslik:"Kesintisiz Fan ayarı", not:"00 : kullanılmıyor, 01 : kullanılıyor" },
+      { kod:"47", baslik:"Dış ünite Fonksiyonu ayarı ana/bağlı", not:"00 : bağlı, 01 : ana" },
+      { kod:"48", baslik:"Sessiz mod ayarı", not:"00 : Kullanılmıyor, 01 : düşük, 02 : yüksek" },
+      { kod:"49", baslik:"Dış ünite buz çözme modu ayarı", not:"00 : Kullanılmıyor, 01 : Zorlamalı yığılı kar sökme, 02 : Hızlı buz çözme, 03 : İkisi" },
+      { kod:"51", baslik:"Otomatik sıcaklık bazlı üfleme ayarı", not:"00 : kullanılmıyor, 01 : Sıcaklık tabanlı fan hızı 'otomatik'" }
+    ];
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase().trim();
+      const items = codes.filter(x => (x.kod+x.baslik+x.not).toLowerCase().includes(q));
+      document.getElementById("list").innerHTML = items.map((x,i) =>
+        `<div class="card"><div class="top"><div class="meta">Kod ${x.kod}</div><button class="copy" onclick="copyItem(this,${i})">Kopyala</button></div><div><strong>${x.baslik}</strong></div><div class="muted">${x.not}</div></div>`
+      ).join("") || `<div class="card muted">Kayıt bulunamadı.</div>`;
+      window._items = items;
+    }
+    function copyItem(btn, i) {
+      const x = window._items[i];
+      if (!x) return;
+      navigator.clipboard?.writeText(`PREMTB001/PREMTBB01 | Kod ${x.kod} - ${x.baslik}\n${x.not}`);
+      btn.textContent = "Kopyalandı"; btn.classList.add("copied");
+      setTimeout(() => { btn.textContent = "Kopyala"; btn.classList.remove("copied"); }, 1200);
+    }
+    document.getElementById("search").addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>

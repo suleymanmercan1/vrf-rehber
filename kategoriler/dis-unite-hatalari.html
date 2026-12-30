@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Dış Ünite Hata Kodları (21* – 194*)</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --line:#334155; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:740px; margin:0 auto; }
+    a.back { display:inline-block; color:var(--accent); text-decoration:none; font-size:.9rem; font-weight:700; margin-bottom:10px; }
+    h1 { font-size:1.25rem; margin:0 0 8px; }
+    .note { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; color:var(--muted); font-size:.86rem; line-height:1.5; margin-bottom:12px; }
+    input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.95rem; margin-bottom:14px; outline:none; }
+    input:focus { border-color:var(--accent); }
+    .list { display:grid; grid-template-columns:1fr; gap:10px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .code { font-size:.82rem; color:var(--accent); font-weight:700; }
+    .title { font-size:1rem; font-weight:700; margin-top:4px; }
+    .desc { color:var(--muted); font-size:.88rem; margin-top:4px; line-height:1.45; white-space:pre-line; }
+    button.copy { flex-shrink:0; background:#0f172a; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:.8rem; font-weight:600; cursor:pointer; }
+    button.copy:hover { border-color:var(--accent); }
+    button.copy.ok { border-color:#22c55e; color:#22c55e; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← Kategorilere Dön</a>
+    <h1>LG Multi V 5 — Dış Ünite Hata Kodları</h1>
+    <div class="note">
+      <b>7 Segment Okuma:</b> İlk 3 hane hata, son hane ünite (1=Master, 2=Slave 1, 3=Slave 2, 4=Slave 3). Örn: <code>1051</code> → Master'da 105; <code>213 → C23</code> → 3. ünitede 21. HR hataları <code>C#HR*</code>. Sahada 098–101. sayfalarla teyit edin.
+    </div>
+    <input id="q" type="search" placeholder="Kod veya arıza ara (ör. 21, 25, 34, 105, 187)..." />
+    <div id="list" class="list"></div>
+  </div>
+  <script>
+    const items = [
+      { code: "21*", title: "Dış ünite inverter kompresör IPM arızası", desc: "Dış ünite koruma/güç" },
+      { code: "22*", title: "Master dış ünite inverter PCB giriş akımı aşırı (RMS)", desc: "Dış ünite koruma/güç" },
+      { code: "23*", title: "DC link düşük/yüksek gerilim", desc: "Master DC link ile sistem kapanır" },
+      { code: "24*", title: "Dış ünite yüksek basınç şalteri", desc: "Sistem kapanır" },
+      { code: "25*", title: "Dış ünite giriş gerilimi yüksek/düşük", desc: "LTE5: 537V/247V · BTE5: 310V/143V · DTE5: 598V/320V" },
+      { code: "26*", title: "Dış ünite inverter kompresör ilk çalıştırma hatası", desc: "Kalkış hatası" },
+      { code: "29*", title: "Dış ünite inverter kompresör aşırı akım", desc: "Kompresör/inverter akım koruması" },
+      { code: "32*", title: "İnverter kompresör 1 deşarj sıcaklığı çok yüksek", desc: "Basma hattı termal koruma" },
+      { code: "33*", title: "İnverter kompresör 2 deşarj sıcaklığı çok yüksek", desc: "Basma hattı termal koruma" },
+      { code: "34*", title: "Dış ünite yüksek basınç", desc: "HP çevrim koruması" },
+      { code: "35*", title: "Dış ünite düşük basınç", desc: "LP çevrim koruması" },
+      { code: "40*", title: "İnverter kompresör CT sensör arızası", desc: "Akım algılama" },
+      { code: "41*", title: "İnverter kompresör 1 deşarj sıcaklık sensörü arızası", desc: "Sensör" },
+      { code: "42*", title: "Düşük basınç sensörü arızası", desc: "LP sensör" },
+      { code: "43*", title: "Yüksek basınç sensörü arızası", desc: "HP sensör" },
+      { code: "44*", title: "Dış ünite hava sıcaklık sensörü arızası", desc: "Ortam sensörü" },
+      { code: "45*", title: "Isı değiştirici sıcaklık sensörü (ön taraf) arızası", desc: "HEX sensör" },
+      { code: "46*", title: "Dış ünite emiş sıcaklık sensörü arızası", desc: "Emiş sensörü" },
+      { code: "47*", title: "İnverter kompresör 2 deşarj sıcaklık sensörü arızası", desc: "Sensör" },
+      { code: "49*", title: "IPM sıcaklık sensörü kısa/açık", desc: "Güç modülü sensörü" },
+      { code: "50*", title: "R, S, T güç bağlantısı eksik", desc: "Faz kontrolü" },
+      { code: "51*", title: "İç ünite kapasitesi aşırı", desc: "Dış üniteye göre fazla iç ünite" },
+      { code: "52*", title: "Haberleşme hatası: inverter PCB → ana PCB", desc: "İletişim" },
+      { code: "53*", title: "Haberleşme hatası: iç ünite → dış ünite ana PCB", desc: "İletişim" },
+      { code: "57*", title: "Haberleşme hatası: ana PCB → inverter PCB", desc: "İletişim" },
+      { code: "59*", title: "Slave dış ünite karışık montaj", desc: "Eski/yeni slave birlikte" },
+      { code: "60*", title: "Master dış ünite inverter PCB EEPROM hatası", desc: "EEPROM" },
+      { code: "62*", title: "İnverter heatsink yüksek sıcaklık", desc: "Soğutucu termal koruma" },
+      { code: "65*", title: "İnverter heatsink sıcaklık sensörü arızası", desc: "Sensör" },
+      { code: "67*", title: "Dış ünite fan kilitli", desc: "Fan mekanik/kilit" },
+      { code: "71*", title: "İnverter CT sensörü açık/kısa", desc: "Akım algılama" },
+      { code: "75*", title: "Fan CT sensörü hatası", desc: "Fan akım sensörü" },
+      { code: "77*", title: "Dış ünite fan aşırı akım", desc: "Fan koruması" },
+      { code: "79*", title: "Dış ünite fan kalkış hatası", desc: "Fan sürücü/motor" },
+      { code: "86*", title: "Dış ünite ana PCB EEPROM hatası", desc: "EEPROM" },
+      { code: "87*", title: "Dış ünite fan PCB EEPROM hatası", desc: "EEPROM" },
+      { code: "104*", title: "Dış üniteler arası haberleşme hatası", desc: "Slave sinyali ana PCB'ye ulaşmıyor" },
+      { code: "105*", title: "Dış ünite fan PCB haberleşme hatası", desc: "İletişim" },
+      { code: "106*", title: "Dış ünite fan IPM arızası", desc: "Anlık aşırı akım" },
+      { code: "107*", title: "Fan DC link düşük gerilim", desc: "Fan DC link girişi 380V altı" },
+      { code: "113*", title: "Sıvı hat sıcaklık sensörü arızası", desc: "Sensör" },
+      { code: "114*", title: "Alt soğutma giriş sıcaklık sensörü arızası", desc: "SC giriş sensörü" },
+      { code: "115*", title: "Alt soğutma çıkış sıcaklık sensörü arızası", desc: "SC çıkış sensörü" },
+      { code: "116*", title: "Yağ seviye sensörü açık/kısa", desc: "Yağ sensörü" },
+      { code: "145*", title: "Ana kart – harici kart haberleşme hatası", desc: "İletişim" },
+      { code: "150*", title: "Deşarj kızgınlığı sağlanamıyor", desc: "Kızgınlık kontrolü" },
+      { code: "151*", title: "Çalışma modu dönüşüm hatası", desc: "Mod geçişi" },
+      { code: "153*", title: "Isı değiştirici sıcaklık sensörü (üst) arızası", desc: "HEX üst sensör" },
+      { code: "154*", title: "Isı değiştirici sıcaklık sensörü (alt) arızası", desc: "HEX alt sensör" },
+      { code: "162*", title: "Ana kart – alt Micom haberleşme hatası", desc: "İletişim" },
+      { code: "187*", title: "Hydro-Kit P.HEX patlaması", desc: "Su girişi <5°C veya defrost sırasında su sıcaklık hatası" },
+      { code: "193*", title: "Fan heatsink yüksek sıcaklık", desc: "Soğutucu termal koruma" },
+      { code: "194*", title: "Fan heatsink sıcaklık sensörü arızası", desc: "Sensör" }
+    ];
+    const listEl = document.getElementById('list');
+    const qEl = document.getElementById('q');
+    function render(f = '') {
+      const s = f.trim().toLowerCase();
+      listEl.innerHTML = '';
+      items.filter(i => (i.code + ' ' + i.title + ' ' + i.desc).toLowerCase().includes(s)).forEach(i => {
+        const card = document.createElement('div'); card.className = 'card';
+        const left = document.createElement('div');
+        left.innerHTML = `<div class="code">${i.code}</div><div class="title">${i.title}</div><div class="desc">${i.desc}</div>`;
+        const btn = document.createElement('button'); btn.className = 'copy'; btn.textContent = 'Kopyala';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(`${i.code} — ${i.title} (${i.desc})`);
+          btn.textContent = 'Kopyalandı'; btn.classList.add('ok');
+          setTimeout(() => { btn.textContent = 'Kopyala'; btn.classList.remove('ok'); }, 1200);
+        };
+        card.append(left, btn); listEl.appendChild(card);
+      });
+    }
+    qEl.addEventListener('input', e => render(e.target.value));
+    render();
+  </script>
+</body>
+</html>

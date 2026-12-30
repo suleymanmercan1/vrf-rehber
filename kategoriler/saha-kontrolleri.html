@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Sensör, PCB, Kompresör, EEV ve Valf Kontrolleri</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --line:#334155; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:740px; margin:0 auto; }
+    a.back { display:inline-block; color:var(--accent); text-decoration:none; font-size:.9rem; font-weight:700; margin-bottom:10px; }
+    h1 { font-size:1.25rem; margin:0 0 12px; }
+    input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.95rem; margin-bottom:14px; outline:none; }
+    input:focus { border-color:var(--accent); }
+    .list { display:grid; grid-template-columns:1fr; gap:10px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .code { font-size:.82rem; color:var(--accent); font-weight:700; }
+    .title { font-size:1rem; font-weight:700; margin-top:4px; }
+    .desc { color:var(--muted); font-size:.88rem; margin-top:4px; line-height:1.45; white-space:pre-line; }
+    button.copy { flex-shrink:0; background:#0f172a; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:.8rem; font-weight:600; cursor:pointer; }
+    button.copy:hover { border-color:var(--accent); }
+    button.copy.ok { border-color:#22c55e; color:#22c55e; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← Kategorilere Dön</a>
+    <h1>Sensör, CH03, PCB, Kompresör, EEV ve Valf</h1>
+    <input id="q" type="search" placeholder="Kontrol veya değer ara (ör. 150, SMPS, JQC068, 4 yollu, azot)..." />
+    <div id="list" class="list"></div>
+  </div>
+  <script>
+    const items = [
+      { code: "SENSÖR (01,02,06,08,16–18)", title: "Direnç Eşikleri ve R-T Tablosu", desc: "Hava: >200 kΩ veya <800 Ω hata · Boru: >100 kΩ veya <300 Ω hata\n0°C: 16,95 / 33,9 kΩ · 10°C: 10,14 / 20,27 kΩ · 25°C: 5,00 / 10,00 kΩ · 35°C: 3,24 / 6,49 kΩ" },
+      { code: "CH 03", title: "Kumanda Haberleşme Akışı", desc: "Doğrudan bağlantıyı test et → kumandayı değiştir → iç ünite PCB değiştir\nSinyal kablosunu güçten uzak tut; PCB değişiminde otomatik adresleme yap (CH05/CH53/CH11)" },
+      { code: "SMPS / DC", title: "DC Gerilim Kontrolü", desc: "Kırmızı/sarı/mavi kabloyu çıkar: Inv 5V (4,5–5,5V), Inv 15V (14,5–15,5V), Hab 5V (4,5–5,5V), 12V (11,5–12,5V)\nAnormalse SMPS PCB değiştir; ana PCB değiştirme" },
+      { code: "IPM / DİYOT", title: "Güç Kapalı Diyot Modu Kontrolü", desc: "Siyah (−) uç GND'de: 5V >1 kΩ, 15V >10 kΩ; IGBT/diyot ileri yön 0,3–0,7 V" },
+      { code: "KOMPRESÖR", title: "Bobin, İzolasyon ve Belirtiler", desc: "JQC068MA: 25°C 0,216Ω / 75°C 0,258Ω (±%7) · JQC048MA: 25°C 0,302Ω / 75°C 0,360Ω (±%7)\nİzolasyon ≥50 MΩ · R-S-T faz sırası doğru olmalı · CH21/22/26/29 kontrolü" },
+      { code: "KOMPRESÖR DEĞİŞİMİ", title: "Özet Saha Prosedürü", desc: "Tahliye → söküm/kaynak → 38 kgf/cm² azot testi → vakum (en az 4–5 saat) → faz/izolasyon/karter kontrolü\nEk gaz şarjı · Kılavuz notu: değişim sonrası yağ 2–3 kez değiştirilmeli" },
+      { code: "EEV BOBİN", title: "Direnç Referansı", desc: "Kırmızı–Beyaz/Turuncu, Kahverengi–Sarı/Mavi: 150 Ω ±15\nBeyaz–Turuncu, Sarı–Mavi: 300 Ω ±15" },
+      { code: "EEV ARIZA & RESET", title: "Ana, SC ve VI EEV Kontrolü", desc: "Reset: 1950 açık → 2150 kapalı → 32 adım · VI EEV arızası CH21/sıvı sıkıştırma yapabilir\nSC EEV kapanamazsa CH150 oluşabilir; VI emişi kapatınca düzelirse SC kaçağıdır" },
+      { code: "VALFLER", title: "Varyasyon, Bypass, Yağ, 4 Yollu Vana", desc: "Bobin yalıtımı >100 MΩ (500V DC) · 4 yollu vana geçişte 3 dk bekler; takılırsa hafif darbe\nVaryasyon kapanmazsa HEX ΔT >15°C · Yağ dönüşü periyodik açılıp kapanabilir" },
+      { code: "GÜVENLİK", title: "Saha Güvenliği ve Açık Kısımlar", desc: "Ana güç kes + DC kapasitör deşarjı · Tahliyede yağ karışabilir · Kaynakta azot kullan\nKapsanmayanlar: 300. sf sonrası basınç/nem, fan, detaylı PCB/kablolama, R-T tam tablosu" }
+    ];
+    const listEl = document.getElementById('list');
+    const qEl = document.getElementById('q');
+    function render(f = '') {
+      const s = f.trim().toLowerCase();
+      listEl.innerHTML = '';
+      items.filter(i => (i.code + ' ' + i.title + ' ' + i.desc).toLowerCase().includes(s)).forEach(i => {
+        const card = document.createElement('div'); card.className = 'card';
+        const left = document.createElement('div');
+        left.innerHTML = `<div class="code">${i.code}</div><div class="title">${i.title}</div><div class="desc">${i.desc}</div>`;
+        const btn = document.createElement('button'); btn.className = 'copy'; btn.textContent = 'Kopyala';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(`${i.code} — ${i.title}\n${i.desc}`);
+          btn.textContent = 'Kopyalandı'; btn.classList.add('ok');
+          setTimeout(() => { btn.textContent = 'Kopyala'; btn.classList.remove('ok'); }, 1200);
+        };
+        card.append(left, btn); listEl.appendChild(card);
+      });
+    }
+    qEl.addEventListener('input', e => render(e.target.value));
+    render();
+  </script>
+</body>
+</html>
+```[cite: 154]
+
+### Yükleme Sırası
+1. Kök dizindeki `index.html` dosyasını yukarıdaki tek parça kodla güncelle.
+2. `kategoriler/` altında `dis-unite-hatalari.html`, `ic-hr-hydro-hatalari.html` ve `saha-kontrolleri.html` dosyalarını oluştur.
+3. `github-pages` yayını bitince ana sayfayı `Ctrl + F5` ile yenile ve kartların açıldığını kontrol et[cite: 152, 153].

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>İç Ünite, HR, Hydro-Kit ve Ağ Hataları</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --line:#334155; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:740px; margin:0 auto; }
+    a.back { display:inline-block; color:var(--accent); text-decoration:none; font-size:.9rem; font-weight:700; margin-bottom:10px; }
+    h1 { font-size:1.25rem; margin:0 0 12px; }
+    input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.95rem; margin-bottom:14px; outline:none; }
+    input:focus { border-color:var(--accent); }
+    .list { display:grid; grid-template-columns:1fr; gap:10px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .code { font-size:.82rem; color:var(--accent); font-weight:700; }
+    .title { font-size:1rem; font-weight:700; margin-top:4px; }
+    .desc { color:var(--muted); font-size:.88rem; margin-top:4px; line-height:1.45; white-space:pre-line; }
+    button.copy { flex-shrink:0; background:#0f172a; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:.8rem; font-weight:600; cursor:pointer; }
+    button.copy:hover { border-color:var(--accent); }
+    button.copy.ok { border-color:#22c55e; color:#22c55e; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← Kategorilere Dön</a>
+    <h1>İç Ünite, HR, Hydro-Kit ve Ağ Hataları</h1>
+    <input id="q" type="search" placeholder="Kod veya açıklama ara (ör. 03, 04, 05, 204, 242)..." />
+    <div id="list" class="list"></div>
+  </div>
+  <script>
+    const items = [
+      { code: "CH 01", title: "İç ünite hava sıcaklık sensörü açık/kısa", desc: "İç ünite sensör" },
+      { code: "CH 02", title: "İç ünite giriş boru sıcaklık sensörü açık/kısa", desc: "İç ünite sensör" },
+      { code: "CH 03", title: "Kablolu kumanda ↔ iç ünite haberleşme hatası", desc: "İç ünite PCB kumanda sinyali alamıyor" },
+      { code: "CH 04", title: "Drenaj pompası arızası", desc: "Drenaj/flatör hattı" },
+      { code: "CH 05", title: "Haberleşme hatası: iç ünite ↔ dış ünite / modem", desc: "Gen2: IDU↔ODU · Gen4: IDU ana↔yerel modem" },
+      { code: "CH 06", title: "İç ünite çıkış boru sıcaklık sensörü açık/kısa", desc: "İç ünite sensör" },
+      { code: "CH 08", title: "Hydro-Kit sıcak su tankı sıcaklık sensörü açık/kısa", desc: "Hydro-Kit" },
+      { code: "CH 09", title: "İç ünite EEPROM hatası", desc: "EEPROM seri numarası 0 veya FFFFFF" },
+      { code: "CH 10", title: "Fan motoru çalışma hatası", desc: "Konnektör çıkmış veya fan motoru kilitli" },
+      { code: "CH 11", title: "Haberleşme hatası: Hydro-Kit ↔ inverter PCB", desc: "Hydro-Kit iletişim" },
+      { code: "CH 12", title: "Hydro-Kit inverter PCB hatası", desc: "Hydro-Kit kart" },
+      { code: "CH 13", title: "Hydro-Kit solar ısıtma boru sensörü açık/kısa", desc: "Hydro-Kit" },
+      { code: "CH 14", title: "Hydro-Kit iç ünite akış şalteri hatası", desc: "Akış algılanamadı" },
+      { code: "CH 15", title: "Hydro-Kit sıvı boru sıcaklık sensörü / sıcak su girişi", desc: "Hydro-Kit" },
+      { code: "CH 16", title: "Hydro-Kit giriş/çıkış boru sıcaklık sensörü hatası", desc: "Hydro-Kit" },
+      { code: "CH 17", title: "Hydro-Kit giriş boru / dış hava giriş kanalı sensörü", desc: "Hydro-Kit" },
+      { code: "CH 18", title: "Hydro-Kit çıkış boru sıcaklık sensörü hatası", desc: "Hydro-Kit" },
+      { code: "CH 230", title: "Kaçak gaz algılama hatası", desc: "Gaz sensörü arızası" },
+      { code: "CH 237", title: "Haberleşme hatası: iç ünite ↔ dış ünite yerel modem", desc: "İletişim" },
+      { code: "CH 238", title: "Haberleşme hatası: dış ünite modem ↔ PCB", desc: "Dış ünite paketi alınamıyor" },
+      { code: "HR 051", title: "İç ünite bağlantı kapasitesi HR için aşıldı", desc: "HR ünitesi" },
+      { code: "HR 200", title: "Master dış ünite ana PCB EEPROM hatası", desc: "HR ünitesi" },
+      { code: "HR 201", title: "Master dış ünite fan PCB EEPROM hatası", desc: "HR ünitesi" },
+      { code: "HR 202", title: "HR ünite 1 alt soğutma boru sensörü hatası", desc: "HR ünitesi" },
+      { code: "HR 203", title: "HR ünite 1 alt soğutma çıkış boru sensörü hatası", desc: "HR ünitesi" },
+      { code: "HR 204", title: "HR ünite haberleşme hatası", desc: "HR ünitesi" },
+      { code: "HR 205", title: "HR ünite – yükseltilmiş 485 modem haberleşme hatası", desc: "HR ünitesi" },
+      { code: "HR 206", title: "HR ünite çift adres hatası", desc: "4 HR ünitede aynı ayar" },
+      { code: "AĞ 242", title: "Merkezi kontrolcü ağ hatası", desc: "Haberleşme kablo arızası" }
+    ];
+    const listEl = document.getElementById('list');
+    const qEl = document.getElementById('q');
+    function render(f = '') {
+      const s = f.trim().toLowerCase();
+      listEl.innerHTML = '';
+      items.filter(i => (i.code + ' ' + i.title + ' ' + i.desc).toLowerCase().includes(s)).forEach(i => {
+        const card = document.createElement('div'); card.className = 'card';
+        const left = document.createElement('div');
+        left.innerHTML = `<div class="code">${i.code}</div><div class="title">${i.title}</div><div class="desc">${i.desc}</div>`;
+        const btn = document.createElement('button'); btn.className = 'copy'; btn.textContent = 'Kopyala';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(`${i.code} — ${i.title} (${i.desc})`);
+          btn.textContent = 'Kopyalandı'; btn.classList.add('ok');
+          setTimeout(() => { btn.textContent = 'Kopyala'; btn.classList.remove('ok'); }, 1200);
+        };
+        card.append(left, btn); listEl.appendChild(card);
+      });
+    }
+    qEl.addEventListener('input', e => render(e.target.value));
+    render();
+  </script>
+</body>
+</html>
